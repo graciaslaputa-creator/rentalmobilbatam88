@@ -1,8 +1,13 @@
+# ═══════════════════════════════════════════
+# ROBOTS.TXT – DQCarrent (https://rentalmobilbatam88.site/)
+# ═══════════════════════════════════════════
+
 User-agent: *
 Allow: /
 
-# Blokir file yang tidak perlu diindex
-Disallow: /RWG-Website-Assets/*.json
+# Sitemap
+Sitemap: https://rentalmobilbatam88.site/sitemap.xml
 
-# Sitemap lokasi
-Sitemap: https://rngbatam.site/sitemap.xml
+# Blokir direktori tidak perlu
+Disallow: /node_modules/
+Disallow: /.git/
