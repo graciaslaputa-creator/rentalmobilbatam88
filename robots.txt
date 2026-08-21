@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Blokir file yang tidak perlu diindex
+Disallow: /RWG-Website-Assets/*.json
+
+# Sitemap lokasi
+Sitemap: https://rngbatam.site/sitemap.xml
