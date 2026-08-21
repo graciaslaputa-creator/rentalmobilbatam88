@@ -1,21 +1,61 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
+        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
 
-  <!-- Halaman Utama -->
-  <url>
-    <loc>https://rngbatam.site/</loc>
-    <lastmod>2026-08-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="id" href="https://rngbatam.site/"/>
+    <!-- ══════════════════════════════════════
+         DQCARRENT – SITEMAP.XML
+         Website: https://rentalmobilbatam88.site/
+         Terakhir diupdate: 2026-08-21
+    ═══════════════════════════════════════ -->
 
-    <!-- Logo / Brand Image -->
-    <image:image>
-      <image:loc>https://rngbatam.site/RWG-Website-Assets/logo-rng-rental-mobil-batam.webp</image:loc>
-      <image:title>RNG Batam – Logo Rental Mobil Batam</image:title>
-    </image:image>
-  </url>
+    <!-- Halaman Utama / Home -->
+    <url>
+        <loc>https://rentalmobilbatam88.site/</loc>
+        <lastmod>2026-08-21</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>1.0</priority>
+    </url>
+
+    <!-- Halaman Armada / Fleet -->
+    <url>
+        <loc>https://rentalmobilbatam88.site/#fleet</loc>
+        <lastmod>2026-08-21</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
+
+    <!-- Halaman Layanan -->
+    <url>
+        <loc>https://rentalmobilbatam88.site/#layanan</loc>
+        <lastmod>2026-08-21</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.9</priority>
+    </url>
+
+    <!-- Halaman Airport Transfer -->
+    <url>
+        <loc>https://rentalmobilbatam88.site/#airport</loc>
+        <lastmod>2026-08-21</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+
+    <!-- Halaman FAQ -->
+    <url>
+        <loc>https://rentalmobilbatam88.site/#faq</loc>
+        <lastmod>2026-08-21</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+
+    <!-- Halaman Tentang Kami -->
+    <url>
+        <loc>https://rentalmobilbatam88.site/#about</loc>
+        <lastmod>2026-08-21</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
 
 </urlset>
