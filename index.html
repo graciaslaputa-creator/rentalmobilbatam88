@@ -188,10 +188,14 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
-        *:not(.bi):not([class*="fa-"]):not([class*="fa "]):not(i) {
+        .site-icon { display: inline-block; width: 1em; height: 1em; flex-shrink: 0; vertical-align: middle; }
+        #gallery-viewer::backdrop { background: rgba(0, 0, 0, .85); }
+        #gallery-viewer { margin: auto; }
+        body:has(#gallery-viewer[open]) { overflow: hidden; }
+        @media (prefers-reduced-motion: reduce) { .gallery-photo img { transition: none; } }
+
+        * {
             font-family: 'Poppins', sans-serif !important;
         }
         :root {
@@ -294,7 +298,8 @@
             list-style: none;
         }
 
-        .nav-links a {
+        .nav-links a,
+        .nav-service-toggle {
             color: var(--muted);
             text-decoration: none;
             font-size: .82rem;
@@ -306,11 +311,13 @@
             border-bottom: 2px solid transparent;
         }
 
-        .nav-links a:hover {
+        .nav-links a:hover,
+        .nav-service-toggle:hover {
             color: var(--white);
         }
 
-        .nav-links a.active {
+        .nav-links a.active,
+        .nav-service-toggle.active {
             color: var(--white);
             border-bottom-color: var(--accent);
         }
@@ -319,17 +326,22 @@
         .nav-dropdown {
             position: relative;
         }
-        .nav-dropdown > a {
+        .nav-service-toggle {
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 0 0 3px;
+            font-family: inherit;
             display: flex;
             align-items: center;
             gap: .3rem;
         }
-        .nav-dropdown > a .dd-arrow {
+        .nav-service-toggle .dd-arrow {
             font-size: .6rem;
             transition: transform .2s;
             margin-top: 1px;
         }
-        .nav-dropdown:hover > a .dd-arrow {
+        .nav-dropdown.open .dd-arrow {
             transform: rotate(180deg);
         }
         .nav-dd-menu {
@@ -348,7 +360,7 @@
             z-index: 200;
             box-shadow: 0 12px 40px rgba(0,0,0,.5);
         }
-        .nav-dropdown:hover .nav-dd-menu {
+        .nav-dropdown.open .nav-dd-menu {
             display: flex;
         }
         .nav-dd-menu a {
@@ -1018,7 +1030,7 @@
 
         /* ─── PROMO ─── */
         .promo-banner {
-            margin: 0 5% 4rem;
+            margin: 5rem 5% 0;
             background: linear-gradient(135deg, #090e1a 0%, #0d1a30 60%, #091428 100%);
             border: 1px solid rgba(61, 127, 255, .18);
             border-radius: 18px;
@@ -1047,6 +1059,10 @@
             letter-spacing: -1px;
             margin-bottom: .5rem;
             line-height: 1.2;
+        }
+
+        .promo-text .btn-primary {
+            margin-top: 1.5rem;
         }
 
         .promo-text p {
@@ -1095,6 +1111,10 @@
             gap: 1rem;
             transition: border-color .25s, transform .25s;
         }
+
+        #home-testimonials { scroll-margin-top: 80px; }
+
+        .testi-card[hidden] { display: none; }
 
         .testi-card:hover {
             border-color: rgba(212, 255, 0, .2);
@@ -1553,7 +1573,7 @@
         }
 
         .faq-answer ul li::before {
-            content: '✦';
+            content: '•';
             position: absolute;
             left: 0;
             color: var(--accent);
@@ -2043,7 +2063,7 @@
             .about-content { grid-template-columns: 1fr; }
             .footer-grid { grid-template-columns: 1fr 1fr; }
             .promo-banner { grid-template-columns: 1fr; text-align: center; }
-            .promo-banner .btn-primary { margin: 1rem auto 0; }
+            .promo-banner .btn-primary { margin: 1.5rem auto 0; }
         }
 
         /* ─── RESPONSIVE: Mobile (≤768px) ─── */
@@ -2063,7 +2083,7 @@
             .cars-grid { grid-template-columns: repeat(2, 1fr); gap: .75rem; }
             .cat-grid { grid-template-columns: repeat(3, 1fr); }
             .features-strip { grid-template-columns: 1fr 1fr; gap: 1.2rem; padding: 2rem 4%; }
-            .promo-banner { padding: 2rem; margin: 0 4% 3rem; }
+            .promo-banner { padding: 2rem; margin: 2.5rem 4% 0; }
             .promo-text h2 { font-size: 1.4rem; }
             .promo-badge strong { font-size: 2.2rem; }
             .testi-grid { grid-template-columns: 1fr; }
@@ -2146,7 +2166,7 @@
             transform: scale(1.1);
             box-shadow: 0 6px 28px rgba(255,210,0,.65), 0 3px 12px rgba(0,0,0,.4);
         }
-        .wa-float i {
+        .wa-float .site-icon {
             font-size: 1.75rem;
             color: #0a0f1e;
             line-height: 1;
@@ -2167,6 +2187,8 @@
 </head>
 
 <body>
+    <!-- Shared outline icons; sized and colored with Tailwind utilities. -->
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs><symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol><symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></symbol><symbol id="icon-check" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></symbol><symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol><symbol id="icon-plane" viewBox="0 0 24 24"><path d="m21 3-6 18-4-8-8-4 18-6ZM11 13 21 3"/></symbol><symbol id="icon-key" viewBox="0 0 24 24"><path d="M14 9a5 5 0 1 0-3 4L5 19H2v-3l7-7M17 6h.01"/></symbol><symbol id="icon-user" viewBox="0 0 24 24"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a8 8 0 0 1 16 0v2"/></symbol><symbol id="icon-users" viewBox="0 0 24 24"><path d="M14 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM3 21v-3a7 7 0 0 1 14 0v3M17 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 5v2"/></symbol><symbol id="icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></symbol><symbol id="icon-car" viewBox="0 0 24 24"><path d="m5 5-2 7v7h3v-3h12v3h3v-7l-2-7H5ZM3 12h18M7 13v1m10-1v1"/></symbol><symbol id="icon-question" viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/></symbol><symbol id="icon-info" viewBox="0 0 24 24"><path d="M12 11v6m0-10h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/></symbol><symbol id="icon-calendar" viewBox="0 0 24 24"><path d="M4 5h16v16H4V5Zm3-3v6m10-6v6M4 10h16m-12 5 3 3 5-5"/></symbol><symbol id="icon-check-circle" viewBox="0 0 24 24"><path d="m8 12 3 3 5-6M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/></symbol><symbol id="icon-search" viewBox="0 0 24 24"><path d="M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-2 4 7 7"/></symbol><symbol id="icon-phone" viewBox="0 0 24 24"><path d="m5 3 4 4-2 3a17 17 0 0 0 7 7l3-2 4 4-2 3C9 22 2 15 2 5l3-2Z"/></symbol><symbol id="icon-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3V5Zm0 0 9 8 9-8"/></symbol><symbol id="icon-clock" viewBox="0 0 24 24"><path d="M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/></symbol><symbol id="icon-shield" viewBox="0 0 24 24"><path d="m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6l9-4Zm-4 10 3 3 5-6"/></symbol><symbol id="icon-mobile" viewBox="0 0 24 24"><path d="M7 2h10v20H7V2Zm4 17h2"/></symbol><symbol id="icon-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></symbol><symbol id="icon-receipt" viewBox="0 0 24 24"><path d="M5 3h14v19l-3-2-4 2-4-2-3 2V3Zm3 4h8m-8 5h8m-8 5h4"/></symbol><symbol id="icon-fuel" viewBox="0 0 24 24"><path d="M3 21V3h10v18M2 21h12M3 10h10m3-6 4 4v10a2 2 0 0 1-4 0v-4h-3m5-8v5h2"/></symbol><symbol id="icon-gear" viewBox="0 0 24 24"><path d="m9 3 1-1h4l1 3 3 1 3 3-1 3 1 3-3 3-3 1-1 3h-4l-1-3-3-1-3-3 1-3-1-3 3-3 3-1V3Zm7 9a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></symbol><symbol id="icon-building" viewBox="0 0 24 24"><path d="M4 22V2h12v20M16 9h5v13M8 6h4M8 10h4M8 14h4m-3 8v-4h2v4"/></symbol><symbol id="icon-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7l0-7Z"/></symbol><symbol id="icon-heart" viewBox="0 0 24 24"><path d="M20 4c-3-2-6 0-8 2-2-2-5-4-8-2-6 5 3 12 8 17 5-5 14-12 8-17Z"/></symbol><symbol id="icon-photo" viewBox="0 0 24 24"><path d="M3 3h18v18H3V3Zm0 14 6-6 5 5 3-3 4 4M16 7h.01"/></symbol><symbol id="icon-zoom" viewBox="0 0 24 24"><path d="M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-2 4 7 7M7 10h6m-3-3v6"/></symbol><symbol id="icon-quote" viewBox="0 0 24 24"><path d="M4 5h6v8H6c0 3-1 5-3 6m11-14h6v8h-4c0 3-1 5-3 6"/></symbol><symbol id="icon-instagram" viewBox="0 0 24 24"><path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Zm9 9a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm1-5h.01"/></symbol><symbol id="icon-tiktok" viewBox="0 0 24 24"><path d="M14 3v13a5 5 0 1 1-5-5v4a1 1 0 1 0 1 1V3h4Zm0 0c0 4 3 6 7 6V5c-2 0-3-1-3-2"/></symbol><symbol id="icon-whatsapp" viewBox="0 0 24 24"><path d="M21 11.5a9 9 0 0 1-13.5 8L2 21l1.5-5.5A9 9 0 1 1 21 11.5ZM8 7l2 2-1 2 4 4 2-1 2 2c-1 3-5 1-8-2S5 7 8 7Z"/></symbol><symbol id="icon-step-1" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/><text x="12" y="16" text-anchor="middle" stroke="none" fill="currentColor" font-size="11">1</text></symbol><symbol id="icon-step-2" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/><text x="12" y="16" text-anchor="middle" stroke="none" fill="currentColor" font-size="11">2</text></symbol><symbol id="icon-step-3" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/><text x="12" y="16" text-anchor="middle" stroke="none" fill="currentColor" font-size="11">3</text></symbol><symbol id="icon-step-4" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/><text x="12" y="16" text-anchor="middle" stroke="none" fill="currentColor" font-size="11">4</text></symbol></defs></svg>
 
     <!-- ══════════ NAVBAR ══════════ -->
     <nav>
@@ -2177,22 +2199,23 @@
             <li><a onclick="showPage('home')" id="nav-home" class="active">Home</a></li>
             <li><a onclick="showPage('fleet')" id="nav-fleet">Armada</a></li>
             <li class="nav-dropdown">
-                <a id="nav-layanan">Layanan<i class="bi bi-caret-down-fill dd-arrow"></i></a>
-                <div class="nav-dd-menu">
-                    <a onclick="showPage('airport')">
-                        <div class="dd-icon"><i class="bi bi-airplane-fill"></i></div>
+                <button type="button" class="nav-service-toggle" id="nav-layanan" aria-expanded="false" aria-controls="nav-service-options">Layanan<svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle dd-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-chevron-down"></use></svg></button>
+                <div class="nav-dd-menu" id="nav-service-options">
+                    <a href="#airport" onclick="event.preventDefault();showPage('airport')">
+                        <div class="dd-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plane"></use></svg></div>
                         <span>Airport Transfer<small>Jemput &amp; antar bandara</small></span>
                     </a>
-                    <a onclick="showPage('layanan')" data-sub="lepas">
-                        <div class="dd-icon"><i class="bi bi-key-fill"></i></div>
+                    <a href="#layanan" onclick="event.preventDefault();showPage('layanan')" data-sub="lepas">
+                        <div class="dd-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-key"></use></svg></div>
                         <span>Sewa Lepas Kunci<small>Kemudi sendiri, tarif/hari</small></span>
                     </a>
-                    <a onclick="showPage('layanan')" data-sub="driver">
-                        <div class="dd-icon"><i class="bi bi-person-fill-gear"></i></div>
+                    <a href="#layanan" onclick="event.preventDefault();showPage('layanan')" data-sub="driver">
+                        <div class="dd-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-user"></use></svg></div>
                         <span>Sewa + Driver &amp; BBM<small>Include driver, 12 jam/day</small></span>
                     </a>
                 </div>
             </li>
+            <li><a href="#gallery" onclick="event.preventDefault();showPage('gallery')" id="nav-gallery">Galeri</a></li>
             <li><a onclick="showPage('faq')" id="nav-faq">FAQ</a></li>
             <li><a onclick="showPage('booking')" id="nav-booking">Booking</a></li>
             <li><a onclick="showPage('about')" id="nav-about">Tentang Kami</a></li>
@@ -2205,16 +2228,17 @@
 
     <!-- ══════════ MOBILE MENU ══════════ -->
     <div class="mobile-menu" id="mobile-menu">
-        <a onclick="showPage('home');closeMobileMenu()" id="mob-home" class="active"><i class="bi bi-house-fill" style="width:22px"></i> Home</a>
-        <a onclick="showPage('fleet');closeMobileMenu()" id="mob-fleet"><i class="bi bi-car-front-fill" style="width:22px"></i> Armada</a>
+        <a onclick="showPage('home');closeMobileMenu()" id="mob-home" class="active"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="width:22px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-home"></use></svg> Home</a>
+        <a onclick="showPage('fleet');closeMobileMenu()" id="mob-fleet"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="width:22px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-car"></use></svg> Armada</a>
         <div style="font-size:.65rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:.5rem 1.2rem .1rem">Layanan</div>
-        <a onclick="showPage('airport');closeMobileMenu()" id="mob-airport" style="padding-left:2rem"><i class="bi bi-airplane-fill" style="width:22px"></i> Airport Transfer</a>
-        <a onclick="showPage('layanan');closeMobileMenu()" id="mob-layanan-lepas" style="padding-left:2rem"><i class="bi bi-key-fill" style="width:22px"></i> Sewa Lepas Kunci</a>
-        <a onclick="showPage('layanan');closeMobileMenu()" id="mob-layanan-driver" style="padding-left:2rem"><i class="bi bi-person-fill-gear" style="width:22px"></i> Sewa + Driver &amp; BBM</a>
-        <a onclick="showPage('faq');closeMobileMenu()" id="mob-faq"><i class="bi bi-patch-question-fill" style="width:22px"></i> FAQ</a>
-        <a onclick="showPage('booking');closeMobileMenu()" id="mob-booking"><i class="bi bi-calendar-check-fill" style="width:22px"></i> Booking</a>
-        <a onclick="showPage('about');closeMobileMenu()" id="mob-about"><i class="bi bi-info-circle-fill" style="width:22px"></i> Tentang Kami</a>
-        <button class="mob-cta" onclick="showPage('booking');closeMobileMenu()"><i class="bi bi-check-circle-fill" style="margin-right:.3rem"></i> Sewa Sekarang</button>
+        <a onclick="showPage('airport');closeMobileMenu()" id="mob-airport" style="padding-left:2rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="width:22px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plane"></use></svg> Airport Transfer</a>
+        <a onclick="showPage('layanan');closeMobileMenu()" id="mob-layanan-lepas" style="padding-left:2rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="width:22px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-key"></use></svg> Sewa Lepas Kunci</a>
+        <a onclick="showPage('layanan');closeMobileMenu()" id="mob-layanan-driver" style="padding-left:2rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="width:22px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-user"></use></svg> Sewa + Driver &amp; BBM</a>
+        <a href="#gallery" onclick="event.preventDefault();showPage('gallery')" id="mob-gallery"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-photo"></use></svg> Galeri</a>
+        <a onclick="showPage('faq');closeMobileMenu()" id="mob-faq"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="width:22px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-question"></use></svg> FAQ</a>
+        <a onclick="showPage('booking');closeMobileMenu()" id="mob-booking"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="width:22px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-calendar"></use></svg> Booking</a>
+        <a onclick="showPage('about');closeMobileMenu()" id="mob-about"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="width:22px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-info"></use></svg> Tentang Kami</a>
+        <button class="mob-cta" onclick="showPage('booking');closeMobileMenu()"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="margin-right:.3rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Sewa Sekarang</button>
     </div>
 
     <!-- ══════════════════════════════════════
@@ -2247,7 +2271,7 @@
                         <p>Siap Melayani</p>
                     </div>
                     <div class="stat-item">
-                        <h3>5★</h3>
+                        <h3>5<svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg></h3>
                         <p>Rating Rata-rata</p>
                     </div>
                 </div>
@@ -2291,7 +2315,7 @@
                         <input type="text" placeholder="Cth: Jakarta Selatan...">
                     </div>
                     <div class="field-group" style="align-self:end">
-                        <button class="btn-primary" style="width:100%;padding:.65rem" onclick="showPage('fleet')"><i class="bi bi-search" style="margin-right:.4rem"></i>Cari</button>
+                        <button class="btn-primary" style="width:100%;padding:.65rem" onclick="showPage('fleet')"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="margin-right:.4rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-search"></use></svg>Cari</button>
                     </div>
                 </div>
             </div>
@@ -2308,7 +2332,7 @@
                     <div class="sec-title">Armada <span>Pilihan</span></div>
                     <div class="sec-sub">Paling banyak dipesan oleh pelanggan kami</div>
                 </div>
-                <button class="view-all" onclick="showPage('fleet')">Lihat Semua →</button>
+                <button class="view-all" onclick="showPage('fleet')">Lihat Semua <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></button>
             </div>
             <div class="cars-grid" id="trend-cars"></div>
         </section>
@@ -2321,7 +2345,7 @@
                 <h2>Hemat Lebih Banyak<br>dengan Paket Mingguan</h2>
                 <p>Nikmati harga spesial untuk sewa jangka panjang. Cocok untuk perjalanan bisnis maupun wisata keluarga
                     yang lebih hemat.</p>
-                <button class="btn-primary" style="margin-top:1.3rem" onclick="showPage('booking')">Booking
+                <button class="btn-primary" onclick="showPage('booking')">Booking
                     Sekarang</button>
             </div>
             <div class="promo-badge">
@@ -2331,7 +2355,7 @@
         </div>
 
         <!-- TESTIMONIALS -->
-        <section class="section">
+        <section class="section" id="home-testimonials">
             <div class="sec-header">
                 <div>
                     <div class="sec-label">Testimoni</div>
@@ -2339,12 +2363,12 @@
                     <div class="sec-sub">Pengalaman nyata dari ribuan pelanggan setia DQCarrent</div>
                 </div>
             </div>
-            <div class="testi-grid">
+            <div class="testi-grid" id="home-testimonial-cards">
 
                 <div class="testi-card">
                     <div class="testi-top">
-                        <div class="stars">★★★★★</div>
-                        <div class="quote-icon">"</div>
+                        <div class="stars" aria-label="5 dari 5 bintang"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg></div>
+                        <div class="quote-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-quote"></use></svg></div>
                     </div>
                     <p class="testi-text">"Pelayanan sangat memuaskan! Mobil bersih, tepat waktu, dan sopir sangat
                         ramah. DQCarrent jadi andalan keluarga kami untuk liburan tahunan."</p>
@@ -2360,8 +2384,8 @@
 
                 <div class="testi-card">
                     <div class="testi-top">
-                        <div class="stars">★★★★★</div>
-                        <div class="quote-icon">"</div>
+                        <div class="stars" aria-label="5 dari 5 bintang"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg></div>
+                        <div class="quote-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-quote"></use></svg></div>
                     </div>
                     <p class="testi-text">"Booking gampang banget, konfirmasi cepat lewat WA. Alphard-nya bersih dan
                         harum, cocok banget buat acara pernikahan kami. Highly recommended!"</p>
@@ -2377,8 +2401,8 @@
 
                 <div class="testi-card">
                     <div class="testi-top">
-                        <div class="stars">★★★★★</div>
-                        <div class="quote-icon">"</div>
+                        <div class="stars" aria-label="5 dari 5 bintang"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg></div>
+                        <div class="quote-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-quote"></use></svg></div>
                     </div>
                     <p class="testi-text">"Sewa Hiace Commuter buat study tour 40 orang. Supir berpengalaman, AC dingin,
                         perjalanan Jogja–Bali lancar jaya. Tim DQCarrent responsif banget."</p>
@@ -2392,10 +2416,10 @@
                     </div>
                 </div>
 
-                <div class="testi-card">
+                <div class="testi-card" hidden data-extra-testimonial>
                     <div class="testi-top">
-                        <div class="stars">★★★★★</div>
-                        <div class="quote-icon">"</div>
+                        <div class="stars" aria-label="5 dari 5 bintang"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg></div>
+                        <div class="quote-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-quote"></use></svg></div>
                     </div>
                     <p class="testi-text">"Fortuner-nya terawat banget, perfect buat ke kawasan Dieng yang medannya
                         berat. Nggak perlu khawatir soal kondisi mobil, semuanya prima."</p>
@@ -2409,10 +2433,10 @@
                     </div>
                 </div>
 
-                <div class="testi-card">
+                <div class="testi-card" hidden data-extra-testimonial>
                     <div class="testi-top">
-                        <div class="stars">★★★★☆</div>
-                        <div class="quote-icon">"</div>
+                        <div class="stars" aria-label="4 dari 5 bintang"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg></div>
+                        <div class="quote-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-quote"></use></svg></div>
                     </div>
                     <p class="testi-text">"Sewa Avanza tiap bulan buat keperluan kantor. Harga kompetitif, paket bulanan
                         juga hemat banget. Proses perpanjang sewa gampang tinggal WA."</p>
@@ -2426,10 +2450,10 @@
                     </div>
                 </div>
 
-                <div class="testi-card">
+                <div class="testi-card" hidden data-extra-testimonial>
                     <div class="testi-top">
-                        <div class="stars">★★★★★</div>
-                        <div class="quote-icon">"</div>
+                        <div class="stars" aria-label="5 dari 5 bintang"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle fill-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg></div>
+                        <div class="quote-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-quote"></use></svg></div>
                     </div>
                     <p class="testi-text">"Innova Venturer buat road trip keluarga ke Lombok. Bahan bakar irit, kabin
                         nyaman, dan semua fiturnya lengkap. Anak-anak seneng banget di perjalanan."</p>
@@ -2443,6 +2467,9 @@
                     </div>
                 </div>
 
+            </div>
+            <div class="mt-6 flex justify-center">
+                <button type="button" class="btn-outline" id="testimonials-toggle" aria-expanded="false" aria-controls="home-testimonial-cards">Lihat Lebih Lanjut</button>
             </div>
         </section>
 
@@ -2459,7 +2486,7 @@
                 <!-- LEPAS KUNCI -->
                 <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden">
                     <div style="background:linear-gradient(135deg,#1a1a1a,#111);padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.8rem">
-                        <div style="width:40px;height:40px;background:rgba(212,255,0,.1);border:1px solid rgba(212,255,0,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:var(--accent)"><i class="bi bi-key-fill"></i></div>
+                        <div style="width:40px;height:40px;background:rgba(212,255,0,.1);border:1px solid rgba(212,255,0,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:var(--accent)"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-key"></use></svg></div>
                         <div>
                             <div style="font-weight:600;font-size:1rem">Lepas Kunci</div>
                             <div style="font-size:.72rem;color:var(--muted)">Harga per hari · Tanpa driver</div>
@@ -2512,7 +2539,7 @@
                 <!-- INCLUDE DRIVER & BBM -->
                 <div style="background:var(--card);border:1px solid rgba(61,127,255,.25);border-radius:16px;overflow:hidden">
                     <div style="background:linear-gradient(135deg,#0d1a30,#091428);padding:1.2rem 1.5rem;border-bottom:1px solid rgba(61,127,255,.2);display:flex;align-items:center;gap:.8rem">
-                        <div style="width:40px;height:40px;background:rgba(61,127,255,.12);border:1px solid rgba(61,127,255,.25);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#3d7fff"><i class="bi bi-person-badge-fill"></i></div>
+                        <div style="width:40px;height:40px;background:rgba(61,127,255,.12);border:1px solid rgba(61,127,255,.25);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#3d7fff"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-user"></use></svg></div>
                         <div>
                             <div style="font-weight:600;font-size:1rem">Include Driver &amp; BBM</div>
                             <div style="font-size:.72rem;color:var(--muted)">Paket 12 Jam · Sudah termasuk BBM</div>
@@ -2566,9 +2593,9 @@
                     <p>Solusi rental mobil terpercaya untuk segala kebutuhan perjalanan Anda. Armada lengkap, harga
                         bersaing, pelayanan prima.</p>
                     <div class="social-links">
-                        <a href="https://www.tiktok.com/@rentalmobil_batam88" target="_blank" class="soc-btn sb-tt" style="color:inherit;text-decoration:none"><i class="bi bi-tiktok"></i></a>
-                        <a href="https://www.instagram.com/rentalmobil_batam88" target="_blank" class="soc-btn sb-ig" style="color:inherit;text-decoration:none"><i class="bi bi-instagram"></i></a>
-                        <a href="https://wa.me/6285278513083" target="_blank" class="soc-btn sb-wa" style="color:inherit;text-decoration:none"><i class="bi bi-whatsapp"></i></a>
+                        <a href="https://www.tiktok.com/@rentalmobil_batam88" target="_blank" aria-label="TikTok" class="soc-btn sb-tt" style="color:inherit;text-decoration:none"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-tiktok"></use></svg></a>
+                        <a href="https://www.instagram.com/rentalmobil_batam88" target="_blank" aria-label="Instagram" class="soc-btn sb-ig" style="color:inherit;text-decoration:none"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-instagram"></use></svg></a>
+                        <a href="https://wa.me/6285278513083" target="_blank" aria-label="WhatsApp" class="soc-btn sb-wa" style="color:inherit;text-decoration:none"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"></use></svg></a>
                     </div>
                 </div>
                 <div class="footer-col">
@@ -2593,9 +2620,10 @@
                     <h5>Perusahaan</h5>
                     <ul>
                         <li><a onclick="showPage('about')">Tentang Kami</a></li>
+                        <li><a href="#gallery" onclick="event.preventDefault();showPage('gallery')">Galeri</a></li>
                         <li><a onclick="showPage('faq')">FAQ</a></li>
-                        <li><a><i class="bi bi-telephone-fill" style="color:var(--accent);margin-right:.4rem"></i>+62-852-78-51-3083</a></li>
-                        <li><a><i class="bi bi-envelope-fill" style="color:var(--accent);margin-right:.4rem"></i>info@dqcarrent.id</a></li>
+                        <li><a><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:var(--accent);margin-right:.4rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-phone"></use></svg>+62-852-78-51-3083</a></li>
+                        <li><a><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:var(--accent);margin-right:.4rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-mail"></use></svg>info@dqcarrent.id</a></li>
                     </ul>
                 </div>
             </div>
@@ -2629,19 +2657,19 @@
                 <div onclick="showPage('airport')" style="background:linear-gradient(155deg,#05080f,#091428);border:1px solid rgba(61,127,255,.28);border-radius:18px;padding:2.2rem 2rem;cursor:pointer;transition:all .28s;position:relative;overflow:hidden" onmouseover="this.style.transform='translateY(-8px)';this.style.borderColor='rgba(61,127,255,.6)';this.style.boxShadow='0 20px 50px rgba(61,127,255,.12)'" onmouseout="this.style.transform='translateY(0)';this.style.borderColor='rgba(61,127,255,.28)';this.style.boxShadow='none'">
                     <div style="position:absolute;top:0;right:0;width:160px;height:160px;background:radial-gradient(circle,rgba(61,127,255,.08),transparent 70%)"></div>
                     <div style="width:64px;height:64px;background:linear-gradient(135deg,#1e3a8a,#3d7fff);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#fff;margin-bottom:1.5rem;position:relative">
-                        <i class="bi bi-airplane-fill"></i>
+                        <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plane"></use></svg>
                     </div>
                     <div style="font-size:.68rem;font-weight:500;color:#3d7fff;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem">Layanan 1</div>
                     <h2 style="font-size:1.35rem;font-weight:600;margin-bottom:.75rem">Airport Transfer</h2>
                     <p style="font-size:.85rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem">Jemputan dan pengantaran ke/dari Bandara Hang Nadim Batam. Tepat waktu, nyaman, dan profesional — tersedia 24 jam sehari.</p>
                     <ul style="list-style:none;display:flex;flex-direction:column;gap:.5rem;margin-bottom:2rem">
-                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><i class="bi bi-check-circle-fill" style="color:#3d7fff"></i> Meet & greet di terminal</li>
-                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><i class="bi bi-check-circle-fill" style="color:#3d7fff"></i> Flight monitoring real-time</li>
-                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><i class="bi bi-check-circle-fill" style="color:#3d7fff"></i> Paket Ekonomi, Comfort & VIP</li>
+                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:#3d7fff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Meet & greet di terminal</li>
+                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:#3d7fff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Flight monitoring real-time</li>
+                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:#3d7fff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Paket Ekonomi, Comfort & VIP</li>
                     </ul>
                     <div style="display:flex;align-items:center;justify-content:space-between">
                         <div><div style="font-size:.7rem;color:var(--muted)">Mulai dari</div><div style="font-size:1.1rem;font-weight:600;color:#3d7fff">Rp 350.000<small style="font-size:.65rem;color:var(--muted);font-weight:400">/trip</small></div></div>
-                        <div style="display:flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:500;color:#3d7fff">Lihat Detail <i class="bi bi-arrow-right"></i></div>
+                        <div style="display:flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:500;color:#3d7fff">Lihat Detail <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></div>
                     </div>
                 </div>
 
@@ -2649,19 +2677,19 @@
                 <div onclick="showPage('fleet')" style="background:linear-gradient(155deg,#0a1200,#111a00);border:1px solid rgba(255,210,0,.22);border-radius:18px;padding:2.2rem 2rem;cursor:pointer;transition:all .28s;position:relative;overflow:hidden" onmouseover="this.style.transform='translateY(-8px)';this.style.borderColor='rgba(255,210,0,.5)';this.style.boxShadow='0 20px 50px rgba(255,210,0,.08)'" onmouseout="this.style.transform='translateY(0)';this.style.borderColor='rgba(255,210,0,.22)';this.style.boxShadow='none'">
                     <div style="position:absolute;top:0;right:0;width:160px;height:160px;background:radial-gradient(circle,rgba(255,210,0,.06),transparent 70%)"></div>
                     <div style="width:64px;height:64px;background:linear-gradient(135deg,#3d3000,#FFD200);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#000;margin-bottom:1.5rem;position:relative">
-                        <i class="bi bi-key-fill"></i>
+                        <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-key"></use></svg>
                     </div>
                     <div style="font-size:.68rem;font-weight:500;color:var(--accent);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem">Layanan 2</div>
                     <h2 style="font-size:1.35rem;font-weight:600;margin-bottom:.75rem">Sewa Lepas Kunci</h2>
                     <p style="font-size:.85rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem">Kemudi sendiri dengan armada terawat. Bebas menjelajah Batam sesuai jadwal Anda tanpa biaya tambahan driver.</p>
                     <ul style="list-style:none;display:flex;flex-direction:column;gap:.5rem;margin-bottom:2rem">
-                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><i class="bi bi-check-circle-fill" style="color:var(--accent)"></i> Agya, Calya, Avanza, Rocky, Veloz</li>
-                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><i class="bi bi-check-circle-fill" style="color:var(--accent)"></i> Tarif per hari, transparan</li>
-                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><i class="bi bi-check-circle-fill" style="color:var(--accent)"></i> Bebas waktu & rute</li>
+                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Agya, Calya, Avanza, Rocky, Veloz</li>
+                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Tarif per hari, transparan</li>
+                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Bebas waktu & rute</li>
                     </ul>
                     <div style="display:flex;align-items:center;justify-content:space-between">
                         <div><div style="font-size:.7rem;color:var(--muted)">Mulai dari</div><div style="font-size:1.1rem;font-weight:600;color:var(--accent)">Rp 250.000<small style="font-size:.65rem;color:var(--muted);font-weight:400">/hari</small></div></div>
-                        <div style="display:flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:500;color:var(--accent)">Lihat Armada <i class="bi bi-arrow-right"></i></div>
+                        <div style="display:flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:500;color:var(--accent)">Lihat Armada <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></div>
                     </div>
                 </div>
 
@@ -2669,19 +2697,19 @@
                 <div onclick="showPage('booking')" style="background:linear-gradient(155deg,#110a1a,#0d0714);border:1px solid rgba(168,85,247,.28);border-radius:18px;padding:2.2rem 2rem;cursor:pointer;transition:all .28s;position:relative;overflow:hidden" onmouseover="this.style.transform='translateY(-8px)';this.style.borderColor='rgba(168,85,247,.55)';this.style.boxShadow='0 20px 50px rgba(168,85,247,.1)'" onmouseout="this.style.transform='translateY(0)';this.style.borderColor='rgba(168,85,247,.28)';this.style.boxShadow='none'">
                     <div style="position:absolute;top:0;right:0;width:160px;height:160px;background:radial-gradient(circle,rgba(168,85,247,.07),transparent 70%)"></div>
                     <div style="width:64px;height:64px;background:linear-gradient(135deg,#3b0764,#a855f7);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#fff;margin-bottom:1.5rem;position:relative">
-                        <i class="bi bi-person-fill-gear"></i>
+                        <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-user"></use></svg>
                     </div>
                     <div style="font-size:.68rem;font-weight:500;color:#a855f7;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem">Layanan 3</div>
                     <h2 style="font-size:1.35rem;font-weight:600;margin-bottom:.75rem">Sewa + Driver & BBM</h2>
                     <p style="font-size:.85rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem">Santai di kursi penumpang, nikmati perjalanan. Driver profesional siap mengantar Anda ke mana saja selama 12 jam.</p>
                     <ul style="list-style:none;display:flex;flex-direction:column;gap:.5rem;margin-bottom:2rem">
-                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><i class="bi bi-check-circle-fill" style="color:#a855f7"></i> Innova, Fortuner, Alphard & lebih</li>
-                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><i class="bi bi-check-circle-fill" style="color:#a855f7"></i> Driver + BBM sudah termasuk</li>
-                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><i class="bi bi-check-circle-fill" style="color:#a855f7"></i> Durasi 12 jam / day use</li>
+                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:#a855f7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Innova, Fortuner, Alphard & lebih</li>
+                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:#a855f7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Driver + BBM sudah termasuk</li>
+                        <li style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.6rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:#a855f7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Durasi 12 jam / day use</li>
                     </ul>
                     <div style="display:flex;align-items:center;justify-content:space-between">
                         <div><div style="font-size:.7rem;color:var(--muted)">Mulai dari</div><div style="font-size:1.1rem;font-weight:600;color:#a855f7">Rp 750.000<small style="font-size:.65rem;color:var(--muted);font-weight:400">/trip</small></div></div>
-                        <div style="display:flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:500;color:#a855f7">Booking Sekarang <i class="bi bi-arrow-right"></i></div>
+                        <div style="display:flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:500;color:#a855f7">Booking Sekarang <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></div>
                     </div>
                 </div>
 
@@ -2693,7 +2721,7 @@
                 <p style="font-size:.85rem;color:var(--muted);margin-bottom:1.5rem">Tim DQCarrent siap membantu Anda memilih layanan yang paling tepat dan hemat.</p>
                 <a href="https://wa.me/6285278513083" target="_blank" style="text-decoration:none">
                     <button class="btn-primary" style="display:inline-flex;align-items:center;gap:.5rem">
-                        <i class="bi bi-whatsapp" style="font-size:1.1rem"></i> Chat WhatsApp Sekarang
+                        <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="font-size:1.1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"></use></svg> Chat WhatsApp Sekarang
                     </button>
                 </a>
             </div>
@@ -2711,7 +2739,7 @@
             <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 80% 50%,rgba(61,127,255,.1) 0%,transparent 60%),radial-gradient(ellipse 40% 50% at 20% 80%,rgba(255,210,0,.05) 0%,transparent 55%)"></div>
             <div style="position:relative;z-index:2">
                 <div style="display:inline-flex;align-items:center;gap:.5rem;background:rgba(61,127,255,.12);border:1px solid rgba(61,127,255,.28);padding:.3rem 1rem;border-radius:4px;font-size:.72rem;color:#3d7fff;font-weight:500;margin-bottom:1rem;text-transform:uppercase;letter-spacing:.08em">
-                    <i class="bi bi-airplane-fill"></i> Layanan Premium
+                    <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plane"></use></svg> Layanan Premium
                 </div>
                 <h1>Airport <span style="color:var(--accent)">Transfer</span></h1>
                 <p>Jemputan & pengantaran bandara yang tepat waktu, nyaman, dan profesional — siap 24 jam</p>
@@ -2722,25 +2750,25 @@
         <div style="background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:2rem 5%;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.5rem">
             <div style="display:flex;align-items:center;gap:.9rem">
                 <div style="width:44px;height:44px;background:rgba(255,210,0,.08);border:1px solid rgba(255,210,0,.18);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;color:var(--accent)">
-                    <i class="bi bi-clock-fill"></i>
+                    <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-clock"></use></svg>
                 </div>
                 <div><div style="font-size:.82rem;font-weight:500">On-Time Guarantee</div><div style="font-size:.72rem;color:var(--muted)">Driver selalu tepat waktu</div></div>
             </div>
             <div style="display:flex;align-items:center;gap:.9rem">
                 <div style="width:44px;height:44px;background:rgba(255,210,0,.08);border:1px solid rgba(255,210,0,.18);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;color:var(--accent)">
-                    <i class="bi bi-shield-fill-check"></i>
+                    <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-shield"></use></svg>
                 </div>
                 <div><div style="font-size:.82rem;font-weight:500">Aman &amp; Asuransi</div><div style="font-size:.72rem;color:var(--muted)">Armada terasuransi penuh</div></div>
             </div>
             <div style="display:flex;align-items:center;gap:.9rem">
                 <div style="width:44px;height:44px;background:rgba(255,210,0,.08);border:1px solid rgba(255,210,0,.18);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;color:var(--accent)">
-                    <i class="bi bi-phone-fill"></i>
+                    <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-mobile"></use></svg>
                 </div>
                 <div><div style="font-size:.82rem;font-weight:500">Pemantauan Real-Time</div><div style="font-size:.72rem;color:var(--muted)">Update via WhatsApp</div></div>
             </div>
             <div style="display:flex;align-items:center;gap:.9rem">
                 <div style="width:44px;height:44px;background:rgba(255,210,0,.08);border:1px solid rgba(255,210,0,.18);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;color:var(--accent)">
-                    <i class="bi bi-people-fill"></i>
+                    <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-users"></use></svg>
                 </div>
                 <div><div style="font-size:.82rem;font-weight:500">Driver Profesional</div><div style="font-size:.72rem;color:var(--muted)">Berpengalaman &amp; ramah</div></div>
             </div>
@@ -2760,16 +2788,16 @@
                 <!-- Paket Ekonomi -->
                 <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.6rem;transition:all .28s;cursor:pointer" onmouseover="this.style.borderColor='rgba(212,255,0,.3)';this.style.transform='translateY(-5px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
                     <div style="width:52px;height:52px;background:linear-gradient(135deg,#1a2a0a,#4ade80);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#fff;margin-bottom:1.1rem">
-                        <i class="bi bi-car-front-fill"></i>
+                        <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-car"></use></svg>
                     </div>
                     <div style="font-size:.68rem;font-weight:500;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem">Paket Ekonomi</div>
                     <h3 style="font-size:1.1rem;font-weight:600;margin-bottom:.5rem">City Car &amp; MPV</h3>
                     <p style="font-size:.8rem;color:var(--muted);margin-bottom:1.2rem;line-height:1.6">Cocok untuk 1–4 penumpang dengan bagasi standar. Pilihan hemat untuk perjalanan pribadi.</p>
                     <ul style="list-style:none;display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.4rem">
-                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><i class="bi bi-check-circle-fill" style="color:var(--accent)"></i> Brio, Avanza, Veloz</li>
-                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><i class="bi bi-check-circle-fill" style="color:var(--accent)"></i> Kapasitas 1–4 orang</li>
-                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><i class="bi bi-check-circle-fill" style="color:var(--accent)"></i> Driver &amp; BBM included</li>
-                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><i class="bi bi-check-circle-fill" style="color:var(--accent)"></i> Meet &amp; greet bandara</li>
+                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Brio, Avanza, Veloz</li>
+                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Kapasitas 1–4 orang</li>
+                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Driver &amp; BBM included</li>
+                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Meet &amp; greet bandara</li>
                     </ul>
                     <div style="display:flex;align-items:center;justify-content:space-between">
                         <div><div style="font-size:.68rem;color:var(--muted)">Mulai dari</div><div style="font-size:1.15rem;font-weight:600;color:var(--accent)">Rp 350.000<small style="font-size:.65rem;color:var(--muted);font-weight:400">/trip</small></div></div>
@@ -2781,17 +2809,17 @@
                 <div style="background:linear-gradient(160deg,#0d1829 0%,#0a1628 100%);border:1px solid rgba(61,127,255,.28);border-radius:14px;padding:1.6rem;transition:all .28s;cursor:pointer;position:relative;overflow:hidden" onmouseover="this.style.borderColor='rgba(61,127,255,.6)';this.style.transform='translateY(-5px)'" onmouseout="this.style.borderColor='rgba(61,127,255,.28)';this.style.transform='translateY(0)'">
                     <div style="position:absolute;top:.8rem;right:.8rem;background:var(--accent2);color:#fff;font-size:.6rem;font-weight:500;padding:.2rem .6rem;border-radius:4px;letter-spacing:.05em;text-transform:uppercase">Terpopuler</div>
                     <div style="width:52px;height:52px;background:linear-gradient(135deg,#1e3a8a,#3d7fff);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#fff;margin-bottom:1.1rem">
-                        <i class="bi bi-person-workspace"></i>
+                        <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-user"></use></svg>
                     </div>
                     <div style="font-size:.68rem;font-weight:500;color:#3d7fff;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem">Paket Comfort</div>
                     <h3 style="font-size:1.1rem;font-weight:600;margin-bottom:.5rem">SUV &amp; Innova</h3>
                     <p style="font-size:.8rem;color:var(--muted);margin-bottom:1.2rem;line-height:1.6">Ideal untuk 4–7 penumpang. Ruang kabin luas, suspensi nyaman untuk perjalanan jauh.</p>
                     <ul style="list-style:none;display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.4rem">
-                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><i class="bi bi-check-circle-fill" style="color:#3d7fff"></i> Fortuner, Pajero, Innova Zenix</li>
-                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><i class="bi bi-check-circle-fill" style="color:#3d7fff"></i> Kapasitas 4–7 orang</li>
-                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><i class="bi bi-check-circle-fill" style="color:#3d7fff"></i> Driver &amp; BBM included</li>
-                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><i class="bi bi-check-circle-fill" style="color:#3d7fff"></i> Name board di terminal</li>
-                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><i class="bi bi-check-circle-fill" style="color:#3d7fff"></i> Flight monitoring</li>
+                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:#3d7fff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Fortuner, Pajero, Innova Zenix</li>
+                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:#3d7fff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Kapasitas 4–7 orang</li>
+                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:#3d7fff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Driver &amp; BBM included</li>
+                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:#3d7fff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Name board di terminal</li>
+                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:#3d7fff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Flight monitoring</li>
                     </ul>
                     <div style="display:flex;align-items:center;justify-content:space-between">
                         <div><div style="font-size:.68rem;color:var(--muted)">Mulai dari</div><div style="font-size:1.15rem;font-weight:600;color:#3d7fff">Rp 600.000<small style="font-size:.65rem;color:var(--muted);font-weight:400">/trip</small></div></div>
@@ -2802,17 +2830,17 @@
                 <!-- Paket VIP -->
                 <div style="background:linear-gradient(160deg,#1a0e02 0%,#120900 100%);border:1px solid rgba(255,210,0,.22);border-radius:14px;padding:1.6rem;transition:all .28s;cursor:pointer" onmouseover="this.style.borderColor='rgba(255,210,0,.5)';this.style.transform='translateY(-5px)'" onmouseout="this.style.borderColor='rgba(255,210,0,.22)';this.style.transform='translateY(0)'">
                     <div style="width:52px;height:52px;background:linear-gradient(135deg,#78350f,#FFD200);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#000;margin-bottom:1.1rem">
-                        <i class="bi bi-star-fill"></i>
+                        <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg>
                     </div>
                     <div style="font-size:.68rem;font-weight:500;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem">Paket VIP</div>
                     <h3 style="font-size:1.1rem;font-weight:600;margin-bottom:.5rem">Alphard &amp; Hiace Premio</h3>
                     <p style="font-size:.8rem;color:var(--muted);margin-bottom:1.2rem;line-height:1.6">Pengalaman transfer kelas satu. Kemewahan, privasi, dan keanggunan untuk tamu VIP.</p>
                     <ul style="list-style:none;display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.4rem">
-                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><i class="bi bi-check-circle-fill" style="color:var(--accent)"></i> Alphard, Hiace Premio</li>
-                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><i class="bi bi-check-circle-fill" style="color:var(--accent)"></i> Kapasitas hingga 10 orang</li>
-                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><i class="bi bi-check-circle-fill" style="color:var(--accent)"></i> Concierge &amp; porter service</li>
-                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><i class="bi bi-check-circle-fill" style="color:var(--accent)"></i> Red carpet welcome</li>
-                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><i class="bi bi-check-circle-fill" style="color:var(--accent)"></i> Free waiting time 90 menit</li>
+                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Alphard, Hiace Premio</li>
+                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Kapasitas hingga 10 orang</li>
+                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Concierge &amp; porter service</li>
+                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Red carpet welcome</li>
+                        <li style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Free waiting time 90 menit</li>
                     </ul>
                     <div style="display:flex;align-items:center;justify-content:space-between">
                         <div><div style="font-size:.68rem;color:var(--muted)">Mulai dari</div><div style="font-size:1.15rem;font-weight:600;color:var(--accent)">Rp 1.200.000<small style="font-size:.65rem;color:var(--muted);font-weight:400">/trip</small></div></div>
@@ -2832,28 +2860,28 @@
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;max-width:900px;margin:0 auto">
                 <div style="text-align:center;padding:1.5rem 1rem">
                     <div style="width:58px;height:58px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.5rem;color:var(--black)">
-                        <i class="bi bi-1-circle-fill"></i>
+                        <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-step-1"></use></svg>
                     </div>
                     <h4 style="font-size:.9rem;font-weight:500;margin-bottom:.4rem">Booking</h4>
                     <p style="font-size:.78rem;color:var(--muted)">Isi form booking atau hubungi kami via WhatsApp dengan detail jadwal penerbangan</p>
                 </div>
                 <div style="text-align:center;padding:1.5rem 1rem">
                     <div style="width:58px;height:58px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.5rem;color:var(--black)">
-                        <i class="bi bi-2-circle-fill"></i>
+                        <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-step-2"></use></svg>
                     </div>
                     <h4 style="font-size:.9rem;font-weight:500;margin-bottom:.4rem">Konfirmasi</h4>
                     <p style="font-size:.78rem;color:var(--muted)">Tim kami konfirmasi pesanan dan kirim detail driver ke WhatsApp Anda</p>
                 </div>
                 <div style="text-align:center;padding:1.5rem 1rem">
                     <div style="width:58px;height:58px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.5rem;color:var(--black)">
-                        <i class="bi bi-3-circle-fill"></i>
+                        <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-step-3"></use></svg>
                     </div>
                     <h4 style="font-size:.9rem;font-weight:500;margin-bottom:.4rem">Driver Menjemput</h4>
                     <p style="font-size:.78rem;color:var(--muted)">Driver hadir 30 menit sebelum waktu penjemputan dengan name board</p>
                 </div>
                 <div style="text-align:center;padding:1.5rem 1rem">
                     <div style="width:58px;height:58px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.5rem;color:var(--black)">
-                        <i class="bi bi-4-circle-fill"></i>
+                        <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-step-4"></use></svg>
                     </div>
                     <h4 style="font-size:.9rem;font-weight:500;margin-bottom:.4rem">Tiba Tujuan</h4>
                     <p style="font-size:.78rem;color:var(--muted)">Perjalanan nyaman hingga tujuan. Pembayaran setelah sampai atau transfer sebelumnya</p>
@@ -2870,14 +2898,14 @@
             <div style="display:flex;justify-content:center">
                 <div style="background:linear-gradient(135deg,#090e1a,#0d1a30);border:1px solid rgba(212,255,0,.3);border-radius:16px;padding:2rem 2.5rem;display:flex;align-items:center;gap:1.4rem;max-width:420px;width:100%;box-shadow:0 0 40px rgba(255,210,0,.06);transition:border-color .25s" onmouseover="this.style.borderColor='rgba(212,255,0,.6)'" onmouseout="this.style.borderColor='rgba(212,255,0,.3)'">
                     <div style="width:68px;height:68px;background:rgba(255,210,0,.1);border:1px solid rgba(255,210,0,.25);border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-                        <i class="bi bi-airplane-fill" style="font-size:2rem;color:var(--accent)"></i>
+                        <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="font-size:2rem;color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plane"></use></svg>
                     </div>
                     <div>
                         <div style="font-size:.68rem;font-weight:500;color:var(--accent);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.3rem">Bandara Utama</div>
                         <div style="font-size:1.15rem;font-weight:600;margin-bottom:.25rem">Hang Nadim</div>
                         <div style="font-size:.8rem;color:var(--muted)">Batam, Kepulauan Riau (BTH)</div>
                         <div style="margin-top:.6rem;display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,210,0,.08);border:1px solid rgba(255,210,0,.18);padding:.2rem .7rem;border-radius:4px;font-size:.68rem;font-weight:600;color:var(--accent)">
-                            <i class="bi bi-check-circle-fill"></i> Tersedia 24 Jam
+                            <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg> Tersedia 24 Jam
                         </div>
                     </div>
                 </div>
@@ -2891,7 +2919,7 @@
             <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
                 <a href="https://wa.me/6285278513083" target="_blank" style="text-decoration:none">
                     <button class="btn-primary" style="display:flex;align-items:center;gap:.5rem">
-                        <i class="bi bi-whatsapp" style="font-size:1.1rem"></i> Chat WhatsApp
+                        <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="font-size:1.1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"></use></svg> Chat WhatsApp
                     </button>
                 </a>
                 <button class="btn-outline" onclick="showPage('booking')">Booking Online</button>
@@ -2938,22 +2966,22 @@
                             <label>Jenis Kendaraan</label>
                             <select id="b-car" onchange="updateSummary()">
                                 <option value="">-- Pilih Mobil --</option>
-                                <option value="Avanza|350000|🚗|MPV">Toyota Avanza</option>
-                                <option value="Alphard|2500000|🌟|Luxury">Toyota Alphard</option>
-                                <option value="Bus Medium|1500000|🚌|Minibus">Bus Medium</option>
-                                <option value="Brio|300000|🏙️|City Car">Honda Brio</option>
-                                <option value="Rocky|350000|🏔️|SUV">Daihatsu Rocky</option>
-                                <option value="Fortuner|1300000|🏔️|SUV">Toyota Fortuner</option>
-                                <option value="Veloz|400000|🚗|MPV">Toyota Veloz</option>
-                                <option value="Hiace Commuter|900000|🚐|Minibus">Toyota Hiace Commuter</option>
-                                <option value="Hiace Premio|1100000|🚐|Minibus">Toyota Hiace Premio</option>
-                                <option value="Pajero Sport|900000|🏔️|SUV">Mitsubishi Pajero Sport</option>
-                                <option value="Expander|400000|🚗|MPV">Mitsubishi Expander</option>
-                                <option value="Innova Zenix G|600000|🚗|MPV">Innova Zenix Type G</option>
-                                <option value="Innova Zenix Q|900000|⭐|Luxury">Innova Zenix Type Q</option>
-                                <option value="Innova Reborn|500000|🚗|MPV">Toyota Innova Reborn</option>
-                                <option value="Innova Venturer|750000|🚗|MPV">Toyota Innova Venturer</option>
-                                <option value="HR-V|450000|🏔️|SUV">Honda HR-V</option>
+                                <option value="Avanza|350000|car|MPV">Toyota Avanza</option>
+                                <option value="Alphard|2500000|car|Luxury">Toyota Alphard</option>
+                                <option value="Bus Medium|1500000|car|Minibus">Bus Medium</option>
+                                <option value="Brio|300000|car|City Car">Honda Brio</option>
+                                <option value="Rocky|350000|car|SUV">Daihatsu Rocky</option>
+                                <option value="Fortuner|1300000|car|SUV">Toyota Fortuner</option>
+                                <option value="Veloz|400000|car|MPV">Toyota Veloz</option>
+                                <option value="Hiace Commuter|900000|car|Minibus">Toyota Hiace Commuter</option>
+                                <option value="Hiace Premio|1100000|car|Minibus">Toyota Hiace Premio</option>
+                                <option value="Pajero Sport|900000|car|SUV">Mitsubishi Pajero Sport</option>
+                                <option value="Expander|400000|car|MPV">Mitsubishi Expander</option>
+                                <option value="Innova Zenix G|600000|car|MPV">Innova Zenix Type G</option>
+                                <option value="Innova Zenix Q|900000|car|Luxury">Innova Zenix Type Q</option>
+                                <option value="Innova Reborn|500000|car|MPV">Toyota Innova Reborn</option>
+                                <option value="Innova Venturer|750000|car|MPV">Toyota Innova Venturer</option>
+                                <option value="HR-V|450000|car|SUV">Honda HR-V</option>
                             </select>
                         </div>
                     </div>
@@ -3027,7 +3055,7 @@
                         <textarea id="b-notes" placeholder="Cth: Perlu baby seat, jemput di bandara, dsb..."></textarea>
                     </div>
                     <button class="submit-btn" onclick="submitBooking()">
-                        <i class="bi bi-whatsapp" style="font-size:1.1rem"></i> Kirim via WhatsApp
+                        <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="font-size:1.1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"></use></svg> Kirim via WhatsApp
                     </button>
                     <p class="terms-note">Pesanan dikirim langsung ke WhatsApp kami untuk konfirmasi lebih lanjut</p>
                 </div>
@@ -3035,9 +3063,9 @@
 
             <!-- SUMMARY -->
             <div class="booking-summary">
-                <h3><i class="bi bi-receipt" style="color:var(--accent);margin-right:.4rem"></i>Ringkasan Pemesanan</h3>
+                <h3><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:var(--accent);margin-right:.4rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-receipt"></use></svg>Ringkasan Pemesanan</h3>
                 <div class="selected-car-preview" id="sel-car-preview">
-                    <div class="sel-car-icon" style="font-size:1.8rem;display:flex;align-items:center;justify-content:center;width:46px;height:46px;background:rgba(61,127,255,.1);border-radius:10px;border:1px solid rgba(61,127,255,.2)"><i class="bi bi-car-front-fill" style="color:#3d7fff"></i></div>
+                    <div class="sel-car-icon" style="font-size:1.8rem;display:flex;align-items:center;justify-content:center;width:46px;height:46px;background:rgba(61,127,255,.1);border-radius:10px;border:1px solid rgba(61,127,255,.2)"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="color:#3d7fff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-car"></use></svg></div>
                     <div class="sel-car-info">
                         <h4 id="sel-car-name">Belum dipilih</h4>
                         <p id="sel-car-cat">Silakan pilih kendaraan</p>
@@ -3087,7 +3115,7 @@
                 <div class="faq-item" data-cat="pemesanan">
                     <div class="faq-question" onclick="toggleFaq(this)">
                         <h4>Bagaimana cara memesan kendaraan di DQCarrent?</h4>
-                        <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        <div class="faq-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></div>
                     </div>
                     <div class="faq-answer">
                         <p>Anda dapat melakukan pemesanan melalui tiga cara:</p>
@@ -3102,7 +3130,7 @@
                 <div class="faq-item" data-cat="pemesanan">
                     <div class="faq-question" onclick="toggleFaq(this)">
                         <h4>Berapa lama sebelumnya saya harus memesan?</h4>
-                        <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        <div class="faq-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></div>
                     </div>
                     <div class="faq-answer">
                         <p>Kami menyarankan pemesanan minimal <strong style="color:var(--accent)">H-1</strong> (sehari sebelum keberangkatan). Untuk kebutuhan grup, event, atau long-trip, sebaiknya pesan minimal 3–7 hari lebih awal untuk memastikan ketersediaan armada pilihan Anda.</p>
@@ -3112,7 +3140,7 @@
                 <div class="faq-item" data-cat="pemesanan">
                     <div class="faq-question" onclick="toggleFaq(this)">
                         <h4>Apakah bisa memesan di hari yang sama (same day)?</h4>
-                        <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        <div class="faq-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></div>
                     </div>
                     <div class="faq-answer">
                         <p>Pemesanan same day bisa dilayani bergantung ketersediaan armada. Segera hubungi kami via WhatsApp untuk cek ketersediaan secara real-time. Kami akan berusaha mengakomodasi kebutuhan Anda.</p>
@@ -3123,7 +3151,7 @@
                 <div class="faq-item" data-cat="pembayaran">
                     <div class="faq-question" onclick="toggleFaq(this)">
                         <h4>Apa saja metode pembayaran yang diterima?</h4>
-                        <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        <div class="faq-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></div>
                     </div>
                     <div class="faq-answer">
                         <p>Kami menerima berbagai metode pembayaran yang fleksibel:</p>
@@ -3138,7 +3166,7 @@
                 <div class="faq-item" data-cat="pembayaran">
                     <div class="faq-question" onclick="toggleFaq(this)">
                         <h4>Apakah ada uang muka (DP) yang harus dibayar?</h4>
-                        <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        <div class="faq-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></div>
                     </div>
                     <div class="faq-answer">
                         <p>Ya, kami memerlukan DP minimal <strong style="color:var(--accent)">50%</strong> dari total biaya sewa untuk mengunci ketersediaan kendaraan. Pelunasan dilakukan maksimal H-1 sebelum tanggal sewa atau saat pengambilan kendaraan.</p>
@@ -3148,7 +3176,7 @@
                 <div class="faq-item" data-cat="pembayaran">
                     <div class="faq-question" onclick="toggleFaq(this)">
                         <h4>Apakah ada diskon untuk sewa jangka panjang?</h4>
-                        <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        <div class="faq-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></div>
                     </div>
                     <div class="faq-answer">
                         <p>Tentu! Kami memberikan diskon khusus untuk sewa jangka panjang:</p>
@@ -3164,7 +3192,7 @@
                 <div class="faq-item" data-cat="armada">
                     <div class="faq-question" onclick="toggleFaq(this)">
                         <h4>Kendaraan apa saja yang tersedia di DQCarrent?</h4>
-                        <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        <div class="faq-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></div>
                     </div>
                     <div class="faq-answer">
                         <p>DQCarrent memiliki <strong style="color:var(--accent)">15+ unit kendaraan</strong> dalam berbagai kategori:</p>
@@ -3181,7 +3209,7 @@
                 <div class="faq-item" data-cat="armada">
                     <div class="faq-question" onclick="toggleFaq(this)">
                         <h4>Apakah kondisi kendaraan selalu terjaga?</h4>
-                        <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        <div class="faq-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></div>
                     </div>
                     <div class="faq-answer">
                         <p>Ya. Seluruh armada DQCarrent menjalani <strong style="color:var(--accent)">servis rutin berkala</strong> dan inspeksi menyeluruh sebelum diserahkan kepada penyewa. Kami hanya mengoperasikan kendaraan keluaran terbaru dengan standar kebersihan tertinggi.</p>
@@ -3192,7 +3220,7 @@
                 <div class="faq-item" data-cat="sopir">
                     <div class="faq-question" onclick="toggleFaq(this)">
                         <h4>Apakah tersedia layanan dengan sopir?</h4>
-                        <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        <div class="faq-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></div>
                     </div>
                     <div class="faq-answer">
                         <p>Ya! Kami menyediakan dua opsi layanan:</p>
@@ -3206,7 +3234,7 @@
                 <div class="faq-item" data-cat="sopir">
                     <div class="faq-question" onclick="toggleFaq(this)">
                         <h4>Apakah ada layanan antar jemput bandara?</h4>
-                        <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        <div class="faq-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></div>
                     </div>
                     <div class="faq-answer">
                         <p>Ya, kami melayani <strong style="color:var(--accent)">antar jemput airport</strong> ke seluruh bandara di wilayah yang kami layani. Hubungi kami untuk konfirmasi jadwal penerbangan dan titik penjemputan.</p>
@@ -3216,7 +3244,7 @@
                 <div class="faq-item" data-cat="sopir">
                     <div class="faq-question" onclick="toggleFaq(this)">
                         <h4>Apakah bisa sewa untuk wisata atau tour?</h4>
-                        <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        <div class="faq-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></div>
                     </div>
                     <div class="faq-answer">
                         <p>Tentu! Kami melayani paket wisata dan tour dengan sopir berpengalaman yang hafal rute wisata lokal. Tersedia untuk destinasi dalam kota maupun antar kota. Hubungi tim kami untuk paket khusus.</p>
@@ -3227,7 +3255,7 @@
                 <div class="faq-item" data-cat="kebijakan">
                     <div class="faq-question" onclick="toggleFaq(this)">
                         <h4>Dokumen apa yang dibutuhkan untuk menyewa?</h4>
-                        <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        <div class="faq-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></div>
                     </div>
                     <div class="faq-answer">
                         <p>Untuk proses sewa, siapkan dokumen berikut:</p>
@@ -3242,7 +3270,7 @@
                 <div class="faq-item" data-cat="kebijakan">
                     <div class="faq-question" onclick="toggleFaq(this)">
                         <h4>Bagaimana kebijakan pembatalan pemesanan?</h4>
-                        <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        <div class="faq-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></div>
                     </div>
                     <div class="faq-answer">
                         <p>Kebijakan pembatalan kami adalah sebagai berikut:</p>
@@ -3257,7 +3285,7 @@
                 <div class="faq-item" data-cat="kebijakan">
                     <div class="faq-question" onclick="toggleFaq(this)">
                         <h4>Apakah ada denda jika terlambat mengembalikan?</h4>
-                        <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        <div class="faq-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></div>
                     </div>
                     <div class="faq-answer">
                         <p>Keterlambatan pengembalian dikenakan biaya tambahan per jam. Toleransi keterlambatan adalah <strong style="color:var(--accent)">30 menit</strong>. Lebih dari itu, akan dihitung biaya sewa tambahan sesuai kesepakatan. Kami sarankan untuk menginformasikan jika ada perubahan jadwal.</p>
@@ -3267,7 +3295,7 @@
                 <div class="faq-item" data-cat="kebijakan">
                     <div class="faq-question" onclick="toggleFaq(this)">
                         <h4>Apakah kendaraan diasuransikan?</h4>
-                        <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        <div class="faq-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></div>
                     </div>
                     <div class="faq-answer">
                         <p>Ya, seluruh armada DQCarrent <strong style="color:var(--accent)">telah diasuransikan</strong>. Namun untuk kerusakan akibat kelalaian pengemudi, biaya perbaikan tetap menjadi tanggung jawab penyewa sesuai perjanjian yang disepakati saat pengambilan kendaraan.</p>
@@ -3283,7 +3311,7 @@
                 <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;position:relative;z-index:2">
                     <a href="https://wa.me/6285278513083" target="_blank" style="text-decoration:none">
                         <button class="btn-primary" style="display:flex;align-items:center;gap:.5rem">
-                            <i class="bi bi-whatsapp" style="font-size:1.1rem"></i> Chat WhatsApp
+                            <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " style="font-size:1.1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"></use></svg> Chat WhatsApp
                         </button>
                     </a>
                     <button class="btn-outline" onclick="showPage('booking')">Booking Sekarang</button>
@@ -3323,7 +3351,7 @@
                 <p>Kota Terlayani</p>
             </div>
             <div class="about-stat">
-                <h3>4.9★</h3>
+                <h3>4.9<svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg></h3>
                 <p>Rating Google</p>
             </div>
         </div>
@@ -3342,22 +3370,22 @@
                     berikan, mulai dari kemudahan booking hingga perjalanan selesai.</p>
                 <div class="about-values">
                     <div class="val-card">
-                        <div class="val-icon">🛡️</div>
+                        <div class="val-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-shield"></use></svg></div>
                         <h4>Keamanan</h4>
                         <p>Armada terasuransi & sopir bersertifikat</p>
                     </div>
                     <div class="val-card">
-                        <div class="val-icon">💎</div>
+                        <div class="val-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-star"></use></svg></div>
                         <h4>Kualitas</h4>
                         <p>Servis rutin & standar kebersihan tinggi</p>
                     </div>
                     <div class="val-card">
-                        <div class="val-icon">🤝</div>
+                        <div class="val-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg></div>
                         <h4>Kejujuran</h4>
                         <p>Harga transparan, tanpa biaya tersembunyi</p>
                     </div>
                     <div class="val-card">
-                        <div class="val-icon">⚡</div>
+                        <div class="val-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-bolt"></use></svg></div>
                         <h4>Responsif</h4>
                         <p>Respon cepat 24/7 via WhatsApp</p>
                     </div>
@@ -3365,7 +3393,7 @@
             </div>
             <div class="about-visual">
                 <div style="text-align:center;padding:1.5rem 0">
-                    <div style="font-size:5rem;margin-bottom:1rem">🏢</div>
+                    <div style="font-size:5rem;margin-bottom:1rem"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-building"></use></svg></div>
                     <h3 style="font-size:1.2rem;font-weight:600;margin-bottom:.5rem">Alamat Kami</h3>
                     <p style="font-size:.8rem;color:var(--muted);padding:0 1rem">Ruko Kintamani Blok H21 Kel. Sungai Panas, Kecamatan Batam Kota, Kota Batam, Provinsi Kepulauan Riau</p>
                 </div>
@@ -3408,10 +3436,128 @@
 
     </div>
 
+    <div id="page-gallery" class="page">
+        <section class="mx-auto max-w-7xl px-5 pb-16 pt-32 sm:px-8">
+            <div class="mb-10 flex flex-wrap items-end justify-between gap-6">
+                <div><div class="sec-label">Dokumentasi Armada</div>
+                    <h1 class="text-4xl font-semibold sm:text-5xl">Galeri <span class="text-accent">Perjalanan</span></h1>
+                    <p class="mt-4 max-w-xl text-sm leading-relaxed text-gray-400">Lihat lebih dekat armada kami, kegiatan penjemputan, dan perawatan kendaraan. Ketuk foto untuk melihat ukuran penuh.</p>
+                </div>
+                <span class="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm text-gray-300"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-photo"></use></svg> 13 foto</span>
+            </div>
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <figure class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+                    <button type="button" class="gallery-photo group relative block w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-gallery-index="0" aria-label="Perbesar foto: Armada Alphard di area perkotaan">
+                        <img src="image/gallery/armada-01.jpg" alt="Armada Alphard di area perkotaan" width="900" height="1200" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover object-[center_70%] transition-transform duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-zoom"></use></svg></span>
+                    </button>
+                    <figcaption class="px-4 py-4 text-sm text-gray-300"><span class="mr-2 text-accent">01</span>Armada Alphard di area perkotaan</figcaption>
+                </figure>
+                <figure class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+                    <button type="button" class="gallery-photo group relative block w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-gallery-index="1" aria-label="Perbesar foto: Toyota Agya hitam">
+                        <img src="image/gallery/armada-02.jpg" alt="Toyota Agya hitam" width="900" height="1200" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover object-[center_70%] transition-transform duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-zoom"></use></svg></span>
+                    </button>
+                    <figcaption class="px-4 py-4 text-sm text-gray-300"><span class="mr-2 text-accent">02</span>Toyota Agya hitam</figcaption>
+                </figure>
+                <figure class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+                    <button type="button" class="gallery-photo group relative block w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-gallery-index="2" aria-label="Perbesar foto: Toyota Agya putih di bandara">
+                        <img src="image/gallery/armada-03.jpg" alt="Toyota Agya putih di bandara" width="900" height="1200" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover object-[center_70%] transition-transform duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-zoom"></use></svg></span>
+                    </button>
+                    <figcaption class="px-4 py-4 text-sm text-gray-300"><span class="mr-2 text-accent">03</span>Toyota Agya putih di bandara</figcaption>
+                </figure>
+                <figure class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+                    <button type="button" class="gallery-photo group relative block w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-gallery-index="3" aria-label="Perbesar foto: Toyota Alphard saat hujan">
+                        <img src="image/gallery/armada-04.jpg" alt="Toyota Alphard saat hujan" width="900" height="1200" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover object-[center_70%] transition-transform duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-zoom"></use></svg></span>
+                    </button>
+                    <figcaption class="px-4 py-4 text-sm text-gray-300"><span class="mr-2 text-accent">04</span>Toyota Alphard saat hujan</figcaption>
+                </figure>
+                <figure class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+                    <button type="button" class="gallery-photo group relative block w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-gallery-index="4" aria-label="Perbesar foto: Hyundai Staria">
+                        <img src="image/gallery/armada-05.jpg" alt="Hyundai Staria" width="900" height="1200" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover object-[center_70%] transition-transform duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-zoom"></use></svg></span>
+                    </button>
+                    <figcaption class="px-4 py-4 text-sm text-gray-300"><span class="mr-2 text-accent">05</span>Hyundai Staria</figcaption>
+                </figure>
+                <figure class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+                    <button type="button" class="gallery-photo group relative block w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-gallery-index="5" aria-label="Perbesar foto: Dua Toyota Fortuner">
+                        <img src="image/gallery/armada-06.jpg" alt="Dua Toyota Fortuner" width="900" height="1200" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover object-[center_70%] transition-transform duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-zoom"></use></svg></span>
+                    </button>
+                    <figcaption class="px-4 py-4 text-sm text-gray-300"><span class="mr-2 text-accent">06</span>Dua Toyota Fortuner</figcaption>
+                </figure>
+                <figure class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+                    <button type="button" class="gallery-photo group relative block w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-gallery-index="6" aria-label="Perbesar foto: Toyota Fortuner di tepi laut">
+                        <img src="image/gallery/armada-07.jpg" alt="Toyota Fortuner di tepi laut" width="900" height="1200" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover object-[center_70%] transition-transform duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-zoom"></use></svg></span>
+                    </button>
+                    <figcaption class="px-4 py-4 text-sm text-gray-300"><span class="mr-2 text-accent">07</span>Toyota Fortuner di tepi laut</figcaption>
+                </figure>
+                <figure class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+                    <button type="button" class="gallery-photo group relative block w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-gallery-index="7" aria-label="Perbesar foto: Perawatan dan kebersihan armada">
+                        <img src="image/gallery/armada-08.jpg" alt="Perawatan dan kebersihan armada" width="900" height="1200" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover object-[center_70%] transition-transform duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-zoom"></use></svg></span>
+                    </button>
+                    <figcaption class="px-4 py-4 text-sm text-gray-300"><span class="mr-2 text-accent">08</span>Perawatan dan kebersihan armada</figcaption>
+                </figure>
+                <figure class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+                    <button type="button" class="gallery-photo group relative block w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-gallery-index="8" aria-label="Perbesar foto: Toyota Alphard di terminal">
+                        <img src="image/gallery/armada-09.jpg" alt="Toyota Alphard di terminal" width="900" height="1200" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover object-[center_70%] transition-transform duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-zoom"></use></svg></span>
+                    </button>
+                    <figcaption class="px-4 py-4 text-sm text-gray-300"><span class="mr-2 text-accent">09</span>Toyota Alphard di terminal</figcaption>
+                </figure>
+                <figure class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+                    <button type="button" class="gallery-photo group relative block w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-gallery-index="9" aria-label="Perbesar foto: Armada di area parkir indoor">
+                        <img src="image/gallery/armada-10.jpg" alt="Armada di area parkir indoor" width="900" height="1200" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover object-[center_70%] transition-transform duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-zoom"></use></svg></span>
+                    </button>
+                    <figcaption class="px-4 py-4 text-sm text-gray-300"><span class="mr-2 text-accent">10</span>Armada di area parkir indoor</figcaption>
+                </figure>
+                <figure class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+                    <button type="button" class="gallery-photo group relative block w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-gallery-index="10" aria-label="Perbesar foto: Pilihan MPV keluarga">
+                        <img src="image/gallery/armada-11.jpg" alt="Pilihan MPV keluarga" width="900" height="1200" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover object-[center_70%] transition-transform duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-zoom"></use></svg></span>
+                    </button>
+                    <figcaption class="px-4 py-4 text-sm text-gray-300"><span class="mr-2 text-accent">11</span>Pilihan MPV keluarga</figcaption>
+                </figure>
+                <figure class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+                    <button type="button" class="gallery-photo group relative block w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-gallery-index="11" aria-label="Perbesar foto: Toyota Innova di area penjemputan">
+                        <img src="image/gallery/armada-12.jpg" alt="Toyota Innova di area penjemputan" width="900" height="1200" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover object-[center_70%] transition-transform duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-zoom"></use></svg></span>
+                    </button>
+                    <figcaption class="px-4 py-4 text-sm text-gray-300"><span class="mr-2 text-accent">12</span>Toyota Innova di area penjemputan</figcaption>
+                </figure>
+                <figure class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+                    <button type="button" class="gallery-photo group relative block w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-gallery-index="12" aria-label="Perbesar foto: Toyota Alphard di depan gedung">
+                        <img src="image/gallery/armada-13.jpg" alt="Toyota Alphard di depan gedung" width="900" height="1200" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover object-[center_70%] transition-transform duration-300 group-hover:scale-105">
+                        <span class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-zoom"></use></svg></span>
+                    </button>
+                    <figcaption class="px-4 py-4 text-sm text-gray-300"><span class="mr-2 text-accent">13</span>Toyota Alphard di depan gedung</figcaption>
+                </figure>
+            </div>
+            <div class="mt-12 flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                <div><h2 class="text-xl font-medium">Temukan mobil untuk perjalanan Anda</h2><p class="mt-2 text-sm text-gray-400">Lihat pilihan armada dan informasi sewanya.</p></div>
+                <button type="button" class="btn-primary" onclick="showPage('fleet')">Lihat Armada <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></button>
+            </div>
+        </section>
+    </div>
+    <dialog id="gallery-viewer" aria-label="Pratinjau foto galeri" class="w-[94vw] max-w-5xl rounded-2xl border border-white/20 bg-[#101010] p-4 text-white sm:p-6">
+        <div class="mb-4 flex items-center justify-between gap-4"><p id="gallery-counter" class="text-sm text-gray-400" aria-live="polite"></p><button type="button" id="gallery-close" class="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 hover:bg-white/10" aria-label="Tutup foto"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg></button></div>
+        <img id="gallery-full-image" alt="" class="mx-auto max-h-[65vh] w-full object-contain">
+        <div class="mt-4 flex items-center justify-between gap-3">
+            <button type="button" id="gallery-prev" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 hover:bg-white/10" aria-label="Foto sebelumnya"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-arrow-left"></use></svg></button>
+            <p id="gallery-caption" class="text-center text-sm text-gray-300" aria-live="polite"></p>
+            <button type="button" id="gallery-next" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 hover:bg-white/10" aria-label="Foto berikutnya"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></button>
+        </div>
+    </dialog>
+
     <!-- ══════════ SUCCESS MODAL ══════════ -->
     <div class="modal-overlay" id="modal">
         <div class="modal-box">
-            <div class="modal-icon">🎉</div>
+            <div class="modal-icon"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"></use></svg></div>
             <h2>Booking Berhasil!</h2>
             <p>Pesanan Anda telah kami terima. Tim DQCarrent akan menghubungi Anda via WhatsApp dalam 30 menit.</p>
             <div class="modal-ref" id="modal-ref">DQ-2024-000001</div>
@@ -3421,27 +3567,73 @@
     </div>
 
     <script>
+        const testimonialsToggle = document.getElementById('testimonials-toggle');
+        testimonialsToggle.addEventListener('click', () => {
+            const expanded = testimonialsToggle.getAttribute('aria-expanded') !== 'true';
+            document.querySelectorAll('[data-extra-testimonial]').forEach(card => {
+                card.hidden = !expanded;
+            });
+            testimonialsToggle.setAttribute('aria-expanded', String(expanded));
+            testimonialsToggle.textContent = expanded ? 'Tampilkan Lebih Sedikit' : 'Lihat Lebih Lanjut';
+            if (!expanded) {
+                document.getElementById('home-testimonials').scrollIntoView({ block: 'start' });
+            }
+        });
+
+        // Gallery uses a native dialog for focus trapping and Escape dismissal.
+        const galleryPhotos = [...document.querySelectorAll('.gallery-photo img')];
+        const galleryViewer = document.getElementById('gallery-viewer');
+        let galleryIndex = 0;
+        function displayGalleryPhoto(index) {
+            galleryIndex = (index + galleryPhotos.length) % galleryPhotos.length;
+            const photo = galleryPhotos[galleryIndex];
+            const fullImage = document.getElementById('gallery-full-image');
+            fullImage.src = photo.src;
+            fullImage.alt = photo.alt;
+            document.getElementById('gallery-caption').textContent = photo.alt;
+            document.getElementById('gallery-counter').textContent = `${galleryIndex + 1} / ${galleryPhotos.length}`;
+        }
+        document.querySelectorAll('.gallery-photo').forEach(button => {
+            button.addEventListener('click', () => {
+                displayGalleryPhoto(Number(button.dataset.galleryIndex));
+                galleryViewer.showModal();
+            });
+        });
+        document.getElementById('gallery-close').addEventListener('click', () => galleryViewer.close());
+        document.getElementById('gallery-prev').addEventListener('click', () => displayGalleryPhoto(galleryIndex - 1));
+        document.getElementById('gallery-next').addEventListener('click', () => displayGalleryPhoto(galleryIndex + 1));
+        galleryViewer.addEventListener('click', event => {
+            const bounds = galleryViewer.getBoundingClientRect();
+            if (event.target === galleryViewer && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) galleryViewer.close();
+        });
+        galleryViewer.addEventListener('keydown', event => {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                displayGalleryPhoto(galleryIndex + (event.key === 'ArrowRight' ? 1 : -1));
+            }
+        });
+
         // ── DATA ARMADA ──
         const cars = [
             // ── Lepas Kunci ──
-            { id: 1,  name: 'Agya GR',             img: 'image/sewa-mobil-agya-gr.png',        emoji: '🚗', cat: 'city',    price: 250000,  seats: 4,  fuel: 'Bensin', trans: 'Manual/AT', badge: 'Irit' },
-            { id: 2,  name: 'New Agya',             img: 'image/sewa-mobil-new-agya.png',           emoji: '🚗', cat: 'city',    price: 300000,  seats: 4,  fuel: 'Bensin', trans: 'Manual/AT', badge: 'Baru' },
-            { id: 3,  name: 'Daihatsu Rocky',       img: 'image/rocky.jpg',          emoji: '🏔️', cat: 'suv',     price: 300000,  seats: 5,  fuel: 'Bensin', trans: 'Otomatis', badge: 'Baru' },
-            { id: 4,  name: 'New Calya',            img: 'image/sewa-mobil-new-calya.png',          emoji: '🚗', cat: 'mpv',    price: 300000,  seats: 7,  fuel: 'Bensin', trans: 'Manual/AT', badge: 'Hemat' },
-            { id: 5,  name: 'Toyota Avanza',        img: 'image/toyota-avanza.jpg',  emoji: '🚗', cat: 'mpv',    price: 350000,  seats: 7,  fuel: 'Bensin', trans: 'Manual/AT', badge: 'Populer' },
-            { id: 6,  name: 'Mitsubishi Xpander',   img: 'image/xpander.jpg',        emoji: '🚗', cat: 'mpv',    price: 400000,  seats: 7,  fuel: 'Bensin', trans: 'Otomatis', badge: 'Nyaman' },
-            { id: 7,  name: 'Toyota Veloz',         img: 'image/veloz.jpg',          emoji: '🚗', cat: 'mpv',    price: 400000,  seats: 7,  fuel: 'Bensin', trans: 'Otomatis', badge: 'Sporty' },
+            { id: 1,  name: 'Agya GR',             img: 'image/sewa-mobil-agya-gr.png',        cat: 'city',    price: 250000,  seats: 4,  fuel: 'Bensin', trans: 'Matic', badge: 'Irit' },
+            { id: 2,  name: 'New Agya',             img: 'image/sewa-mobil-new-agya.png',           cat: 'city',    price: 300000,  seats: 4,  fuel: 'Bensin', trans: 'Matic', badge: 'Baru' },
+            { id: 3,  name: 'Daihatsu Rocky',       img: 'image/rocky.jpg',          cat: 'suv',     price: 300000,  seats: 5,  fuel: 'Bensin', trans: 'Matic', badge: 'Baru' },
+            { id: 4,  name: 'New Calya',            img: 'image/sewa-mobil-new-calya.png',          cat: 'mpv',    price: 300000,  seats: 7,  fuel: 'Bensin', trans: 'Matic', badge: 'Hemat' },
+            { id: 5,  name: 'Toyota Avanza',        img: 'image/toyota-avanza.jpg',  cat: 'mpv',    price: 350000,  seats: 7,  fuel: 'Bensin', trans: 'Matic', badge: 'Populer' },
+            { id: 6,  name: 'Mitsubishi Xpander',   img: 'image/xpander.jpg',        cat: 'mpv',    price: 400000,  seats: 7,  fuel: 'Bensin', trans: 'Matic', badge: 'Nyaman' },
+            { id: 7,  name: 'Toyota Veloz',         img: 'image/veloz.jpg',          cat: 'mpv',    price: 400000,  seats: 7,  fuel: 'Bensin', trans: 'Matic', badge: 'Sporty' },
             // ── Include Driver & BBM ──
-            { id: 8,  name: 'Toyota Innova Reborn', img: 'image/Reborn.jpg',         emoji: '🚗', cat: 'mpv',    price: 900000,  seats: 7,  fuel: 'Solar',  trans: 'Manual/AT', badge: 'Klasik' },
-            { id: 9,  name: 'Innova Zenix Type G',  img: 'image/zenix-g.jpg',        emoji: '🚗', cat: 'mpv',    price: 1000000, seats: 7,  fuel: 'Hybrid', trans: 'Otomatis', badge: 'Hybrid' },
-            { id: 10, name: 'Toyota Hiace Commuter',img: 'image/hiace.jpg',          emoji: '🚐', cat: 'minibus', price: 1300000, seats: 15, fuel: 'Solar',  trans: 'Manual',   badge: 'Group' },
-            { id: 11, name: 'Toyota Hiace Premio',  img: 'image/hiace-premio.jpg',   emoji: '🚐', cat: 'minibus', price: 1500000, seats: 10, fuel: 'Solar',  trans: 'Otomatis', badge: 'Premium' },
+            { id: 8,  name: 'Toyota Innova Reborn', img: 'image/Reborn.jpg',         cat: 'mpv',    price: 900000,  seats: 7,  fuel: 'Solar',  trans: 'Matic', badge: 'Klasik' },
+            { id: 9,  name: 'Innova Zenix Type G',  img: 'image/zenix-g.jpg',        cat: 'mpv',    price: 1000000, seats: 7,  fuel: 'Hybrid', trans: 'Matic', badge: 'Hybrid' },
+            { id: 10, name: 'Toyota Hiace Commuter',img: 'image/hiace.jpg',          cat: 'minibus', price: 1300000, seats: 15, fuel: 'Solar',  trans: 'Manual',   badge: 'Group' },
+            { id: 11, name: 'Toyota Hiace Premio',  img: 'image/hiace-premio.jpg',   cat: 'minibus', price: 1500000, seats: 10, fuel: 'Solar',  trans: 'Manual', badge: 'Premium' },
 
-            { id: 13, name: 'Toyota Fortuner',      img: 'image/fortuner.jpg',       emoji: '🏔️', cat: 'suv',    price: 1700000, seats: 7,  fuel: 'Solar',  trans: 'Otomatis', badge: 'Terlaris' },
-            { id: 14, name: 'Mitsubishi Pajero Sport', img: 'image/pajero.jpg',      emoji: '🏔️', cat: 'suv',    price: 1700000, seats: 7,  fuel: 'Solar',  trans: 'Otomatis', badge: 'Gagah' },
-            { id: 15, name: 'Hiace Premio VIP',     img: 'image/hiace-premio.jpg',   emoji: '👑', cat: 'minibus', price: 2500000, seats: 10, fuel: 'Solar',  trans: 'Otomatis', badge: 'VIP' },
-            { id: 16, name: 'Toyota Alphard',       img: 'image/alphard.jpg',        emoji: '🌟', cat: 'luxury',  price: 3000000, seats: 7,  fuel: 'Bensin', trans: 'Otomatis', badge: 'Mewah' },
-            { id: 17, name: 'New Alphard',          img: 'image/alphard.jpg',        emoji: '💎', cat: 'luxury',  price: 3500000, seats: 7,  fuel: 'Hybrid', trans: 'Otomatis', badge: 'Terbaru' },
+            { id: 13, name: 'Toyota Fortuner',      img: 'image/fortuner.jpg',       cat: 'suv',    price: 1700000, seats: 7,  fuel: 'Solar',  trans: 'Matic', badge: 'Terlaris' },
+            { id: 14, name: 'Mitsubishi Pajero Sport', img: 'image/pajero.jpg',      cat: 'suv',    price: 1700000, seats: 7,  fuel: 'Solar',  trans: 'Matic', badge: 'Gagah' },
+            { id: 15, name: 'Hiace Premio VIP',     img: 'image/hiace-premio.jpg',   cat: 'minibus', price: 2500000, seats: 10, fuel: 'Solar',  trans: 'Manual', badge: 'VIP' },
+            { id: 16, name: 'Toyota Alphard',       img: 'image/alphard.jpg',        cat: 'luxury',  price: 3000000, seats: 7,  fuel: 'Bensin', trans: 'Matic', badge: 'Mewah' },
+            { id: 17, name: 'New Alphard',          img: 'image/alphard.jpg',        cat: 'luxury',  price: 3500000, seats: 7,  fuel: 'Hybrid', trans: 'Matic', badge: 'Terbaru' },
         ];
 
         const fmt = n => 'Rp ' + n.toLocaleString('id-ID');
@@ -3456,9 +3648,9 @@
     <div class="car-info flex-1 flex flex-col pb-4 h-full">
       <div class="car-name text-lg font-bold">${c.name}</div>
       <div class="flex gap-2.5 text-[0.7rem] text-gray-400 font-medium mb-4 mt-2">
-        <span class="flex items-center gap-1.5 bg-white/5 py-1 px-2 rounded-md border border-white/5"><i class="bi bi-people-fill text-accent"></i> ${c.seats}</span>
-        <span class="flex items-center gap-1.5 bg-white/5 py-1 px-2 rounded-md border border-white/5"><i class="bi bi-fuel-pump-fill text-accent"></i> ${c.fuel}</span>
-        <span class="flex items-center gap-1.5 bg-white/5 py-1 px-2 rounded-md border border-white/5"><i class="bi bi-gear-fill text-accent"></i> ${c.trans.split('/')[0]}</span>
+        <span class="flex items-center gap-1.5 bg-white/5 py-1 px-2 rounded-md border border-white/5"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-users"></use></svg> ${c.seats}</span>
+        <span class="flex items-center gap-1.5 bg-white/5 py-1 px-2 rounded-md border border-white/5"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-fuel"></use></svg> ${c.fuel}</span>
+        <span class="flex items-center gap-1.5 bg-white/5 py-1 px-2 rounded-md border border-white/5"><svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-gear"></use></svg> ${c.trans}</span>
       </div>
       <div class="car-footer flex justify-between items-center mt-auto border-t border-white/10 pt-3">
         <div class="car-price text-[1.1rem] font-bold text-accent">${fmt(c.price)}<small class="text-xs text-gray-400 font-normal">/hari</small></div>
@@ -3485,12 +3677,38 @@
             renderFleet(cat);
         }
 
+        // Keep service choices open until the visitor explicitly dismisses them.
+        const serviceDropdown = document.querySelector('.nav-dropdown');
+        const serviceToggle = document.getElementById('nav-layanan');
+
+        function setServiceMenuOpen(open) {
+            serviceDropdown.classList.toggle('open', open);
+            serviceToggle.setAttribute('aria-expanded', String(open));
+        }
+
+        serviceToggle.addEventListener('click', () => {
+            setServiceMenuOpen(!serviceDropdown.classList.contains('open'));
+        });
+        document.addEventListener('click', event => {
+            if (!serviceDropdown.contains(event.target)) setServiceMenuOpen(false);
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && serviceDropdown.classList.contains('open')) {
+                setServiceMenuOpen(false);
+                serviceToggle.focus();
+            }
+        });
+        serviceDropdown.addEventListener('focusout', event => {
+            if (!serviceDropdown.contains(event.relatedTarget)) setServiceMenuOpen(false);
+        });
+
         // ── PAGE ROUTING ──
         function showPage(page) {
+            setServiceMenuOpen(false);
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
             document.getElementById('page-' + page).classList.add('active');
             // Desktop nav
-            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            document.querySelectorAll('.nav-links a, .nav-service-toggle').forEach(a => a.classList.remove('active'));
             const el = document.getElementById('nav-' + page);
             if (el) el.classList.add('active');
             // Mobile nav
@@ -3521,7 +3739,7 @@
         function updateSummary() {
             const carSel = document.getElementById('b-car');
             if (!carSel.value) return;
-            const [cname, price, emoji, cat] = carSel.value.split('|');
+            const [cname, price, iconName, cat] = carSel.value.split('|');
             const type = document.getElementById('b-type').value;
             const driver = document.getElementById('b-driver').value;
             const start = document.getElementById('b-start').value;
@@ -3530,7 +3748,7 @@
 
             document.getElementById('sel-car-name').textContent = cname;
             document.getElementById('sel-car-cat').textContent = cat;
-            document.getElementById('sel-car-preview').querySelector('.sel-car-icon').textContent = emoji;
+            document.getElementById('sel-car-preview').querySelector('.sel-car-icon').innerHTML = '<svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-car"></use></svg>';
             document.getElementById('sum-car').textContent = cname;
             document.getElementById('sum-price').textContent = fmt(base);
 
@@ -3658,7 +3876,7 @@
     </script>
     <!-- FLOATING WA BUTTON -->
     <a href="https://wa.me/6285278513083" target="_blank" class="wa-float" title="Chat via WhatsApp">
-        <i class="bi bi-whatsapp"></i>
+        <svg class="site-icon inline-block h-[1em] w-[1em] shrink-0 align-middle " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"></use></svg>
     </a>
 </body>
 
