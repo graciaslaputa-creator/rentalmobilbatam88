@@ -442,23 +442,33 @@
             overflow: hidden;
         }
 
+        .hero-image {
+            position: absolute;
+            inset: 68px 0 0;
+            width: 100%;
+            height: calc(100% - 68px);
+            object-fit: cover;
+            object-position: 65% center;
+        }
+
         .hero::before {
             content: '';
             position: absolute;
-            inset: 0;
-            background:
-                radial-gradient(ellipse 55% 65% at 85% 45%, rgba(61, 127, 255, .07) 0%, transparent 65%),
-                radial-gradient(ellipse 35% 45% at 5% 85%, rgba(212, 255, 0, .04) 0%, transparent 55%);
+            inset: 68px 0 0;
+            z-index: 1;
+            pointer-events: none;
+            background: linear-gradient(90deg, rgba(8, 8, 8, .93) 0%, rgba(8, 8, 8, .78) 32%, rgba(8, 8, 8, .15) 70%),
+                linear-gradient(0deg, var(--black) 0%, transparent 30%);
         }
 
-        /* subtle grid bg */
-        .hero::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image: linear-gradient(rgba(255, 255, 255, .018) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, .018) 1px, transparent 1px);
-            background-size: 48px 48px;
+        .hero .hero-sub,
+        .hero .stat-item p {
+            color: #d1d5db;
+        }
+
+        .hero .btn-outline {
+            background: rgba(8, 8, 8, .55);
+            border-color: rgba(255, 255, 255, .4);
         }
 
         .hero-text {
@@ -2056,6 +2066,17 @@
         /* ─── RESPONSIVE: Tablet (≤1024px) ─── */
         @media(max-width:1024px) {
             .hero { grid-template-columns: 1fr; gap: 2rem; }
+            .hero-image {
+                position: relative;
+                inset: auto;
+                width: calc(100% + 10vw);
+                max-width: none;
+                height: auto;
+                margin-inline: -5vw;
+                grid-row: 1;
+            }
+            .hero::before { display: none; }
+            .hero-text { padding-bottom: 2.5rem; }
             .hero-visual { order: -1; }
             .hero-car-box { aspect-ratio: 16/9; }
             .booking-layout { grid-template-columns: 1fr; }
@@ -2076,6 +2097,8 @@
             .search-card { padding: 1.2rem; }
             .search-fields { grid-template-columns: 1fr; }
             .hero { padding-inline: 4%; padding-top: 68px; min-height: auto; padding-bottom: 2.5rem; }
+            .hero-image { width: calc(100% + 8vw); margin-inline: -4vw; }
+            .hero-text { padding-bottom: 0; }
             .hero-title { font-size: clamp(2rem, 8vw, 2.8rem); letter-spacing: -1px; }
             .hero-stats { gap: 1.2rem; flex-wrap: wrap; }
             .hero-btns { gap: .7rem; }
@@ -2248,6 +2271,9 @@
 
         <!-- HERO -->
         <section class="hero">
+            <img class="hero-image" src="image/hero-banner.png"
+                alt="Armada Alphard, Hiace, dan bus dengan latar Jembatan Barelang dan Welcome to Batam"
+                width="2064" height="762" fetchpriority="high">
             <div class="hero-text">
                 <div class="hero-badge">Armada Terlengkap 2024</div>
                 <h1 class="hero-title">Perjalanan<br>Nyaman &<br><em>Terpercaya</em></h1>
